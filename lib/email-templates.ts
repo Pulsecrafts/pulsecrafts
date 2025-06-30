@@ -258,7 +258,7 @@ export function generateContactEmailTemplate(data: ContactEmailData): string {
         
         <div class="footer">
           <p>This email was sent from the PulseCrafts contact form.</p>
-          <p>Reply directly to this email to respond to ${data.firstName}.</p>
+          <p>Reply directly to ${data.email} to respond to ${data.firstName}.</p>
         </div>
       </div>
     </body>
@@ -522,9 +522,8 @@ export function generateApplicationEmailTemplate(data: ApplicationEmailData): st
                   <span class="badge-warning badge">${data.availability.toUpperCase()}</span>
                 </span>
               </div>
-              ${
-                data.portfolio
-                  ? `
+              ${data.portfolio
+      ? `
               <div class="info-item">
                 <span class="info-label">Portfolio:</span>
                 <span class="info-value">
@@ -532,14 +531,13 @@ export function generateApplicationEmailTemplate(data: ApplicationEmailData): st
                 </span>
               </div>
               `
-                  : ""
-              }
+      : ""
+    }
             </div>
           </div>
           
-          ${
-            data.skills
-              ? `
+          ${data.skills
+      ? `
           <div class="section">
             <div class="section-title">
               🛠️ Skills & Technologies
@@ -549,8 +547,8 @@ export function generateApplicationEmailTemplate(data: ApplicationEmailData): st
             </div>
           </div>
           `
-              : ""
-          }
+      : ""
+    }
           
           <div class="section">
             <div class="section-title">
@@ -582,7 +580,7 @@ export function generateApplicationEmailTemplate(data: ApplicationEmailData): st
           <p><strong>Next Steps:</strong></p>
           <p>1. Review the application and portfolio</p>
           <p>2. Schedule an initial screening call if interested</p>
-          <p>3. Reply directly to this email to contact the candidate</p>
+          <p>3. Reply directly to ${data.email} to contact the candidate</p>
           <br>
           <p>This application was submitted through the PulseCrafts careers page.</p>
         </div>
