@@ -304,10 +304,10 @@ export function ContactForm() {
               {isSubmitting ? "Sending..." : "Send Message"}
               <Send className="ml-2 h-4 w-4" />
             </Button>
-            <Button type="button" variant="outline" className="flex-1 bg-transparent">
+            {/* <Button type="button" variant="outline" className="flex-1 bg-transparent">
               <Calendar className="mr-2 h-4 w-4" />
               Schedule Call
-            </Button>
+            </Button> */}
           </div>
         </form>
       </CardContent>

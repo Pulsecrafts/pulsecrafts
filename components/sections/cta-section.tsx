@@ -61,3 +61,38 @@ export function CTASection() {
     </section>
   )
 }
+
+
+
+// import { ArrowRight } from "lucide-react"
+// import Link from "next/link"
+
+// import { Button } from "@/components/ui/button"
+
+// export function CTASection() {
+//   return (
+//     <section className="bg-gray-100 py-20">
+//       <div className="container mx-auto text-center">
+//         <h2 className="text-3xl font-semibold mb-4">Ready to get started?</h2>
+//         <p className="text-gray-600 mb-8">
+//           Contact us today to learn more about our services and how we can help your business grow.
+//         </p>
+//         <div className="flex flex-col sm:flex-row gap-4 justify-center">
+//           <Button
+//             size="lg"
+//             className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+//             asChild
+//           >
+//             <Link href="/contact">
+//               Book a Demo
+//               <ArrowRight className="ml-2 h-4 w-4" />
+//             </Link>
+//           </Button>
+//           <Button size="lg" variant="outline" className="bg-white/80 backdrop-blur-sm" asChild>
+//             <Link href="/contact">Talk to Us</Link>
+//           </Button>
+//         </div>
+//       </div>
+//     </section>
+//   )
+// }

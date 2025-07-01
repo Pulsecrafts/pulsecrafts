@@ -59,7 +59,7 @@ const badgeColors = {
   Leadership: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
 }
 
-export function TimelineSection() {
+function TimelineSection() {
   return (
     <section className="section-padding">
       <div className="container">
@@ -121,3 +121,7 @@ export function TimelineSection() {
     </section>
   )
 }
+
+
+export default TimelineSection;
+

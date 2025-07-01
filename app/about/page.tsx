@@ -5,8 +5,7 @@ import { AboutHero } from "@/components/about/about-hero"
 import { OurStory } from "@/components/about/our-story"
 import { TeamSection } from "@/components/about/team-section"
 import { ValuesSection } from "@/components/about/values-section"
-import { TimelineSection } from "@/components/about/timeline-section"
-
+import TimelineSection from "@/components/about/timeline-section"
 export const metadata: Metadata = {
   title: "About Us - Our Story & Mission",
   description:
