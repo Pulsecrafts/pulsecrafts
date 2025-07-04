@@ -8,14 +8,13 @@ import Link from "next/link"
 import { ArrowRight, ExternalLink, TrendingUp, Users, Zap } from "lucide-react"
 import { motion } from "framer-motion"
 
-let x="/placeholder.svg?height=300&width=500"
 const caseStudies = [
   {
     id: 4,
     title: "Simhika: Astrology Consultation Platform",
     description:
       "A sleek, responsive, and modern astrology service platform with seamless booking flow and custom design.",
-    image: '/s.png'
+    image: '/s.png',
     category: "Astrology",
     tech: ["React", "Tailwind", "Vercel"],
     metrics: [
@@ -31,7 +30,7 @@ const caseStudies = [
     title: "BSVS: Educational Institution Website",
     description:
       "Developed a static, fast-loading, mobile-first school website with clean UI and optimized Lighthouse score.",
-    image: '/bsvs.png', // Replace with actual image if available
+    image: '/bsvs.png',
     category: "Education",
     tech: ["Next.js", "Tailwind", "Static Export"],
     metrics: [
@@ -47,7 +46,7 @@ const caseStudies = [
     title: "Quicky Digital: Developer Tools Hub",
     description:
       "Built a suite of SEO tools including QR generator, link shortener, and image blender, with full analytics and Open Graph.",
-    image: '/q.png', // Replace with actual image if available
+    image: '/q.png',
     category: "Developer Tools",
     tech: ["Next.js", "TypeScript", "SEO"],
     metrics: [
