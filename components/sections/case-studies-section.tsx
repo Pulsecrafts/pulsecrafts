@@ -15,7 +15,7 @@ const caseStudies = [
     title: "Simhika: Astrology Consultation Platform",
     description:
       "A sleek, responsive, and modern astrology service platform with seamless booking flow and custom design.",
-    image: x, // Replace with actual image if available
+    image: '/s.png'
     category: "Astrology",
     tech: ["React", "Tailwind", "Vercel"],
     metrics: [
@@ -31,7 +31,7 @@ const caseStudies = [
     title: "BSVS: Educational Institution Website",
     description:
       "Developed a static, fast-loading, mobile-first school website with clean UI and optimized Lighthouse score.",
-    image: x, // Replace with actual image if available
+    image: '/bsvs.png', // Replace with actual image if available
     category: "Education",
     tech: ["Next.js", "Tailwind", "Static Export"],
     metrics: [
@@ -47,7 +47,7 @@ const caseStudies = [
     title: "Quicky Digital: Developer Tools Hub",
     description:
       "Built a suite of SEO tools including QR generator, link shortener, and image blender, with full analytics and Open Graph.",
-    image: x, // Replace with actual image if available
+    image: '/q.png', // Replace with actual image if available
     category: "Developer Tools",
     tech: ["Next.js", "TypeScript", "SEO"],
     metrics: [
