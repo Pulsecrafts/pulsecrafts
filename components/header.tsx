@@ -1,7 +1,3 @@
-
-
-
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -24,6 +20,7 @@ const navigation = [
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
   const pathname = usePathname()
   const { theme, setTheme } = useTheme()
 
@@ -103,7 +100,7 @@ export function Header() {
             </Button>
 
             {/* Mobile Menu */}
-            <Sheet>
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
                   <Menu className="h-4 w-4" />
@@ -116,6 +113,7 @@ export function Header() {
                     <Link
                       key={item.name}
                       href={item.href}
+                      onClick={() => setIsSheetOpen(false)}
                       className={cn(
                         "text-lg font-medium transition-colors hover:text-primary",
                         pathname === item.href ? "text-primary" : "text-muted-foreground",
@@ -157,7 +155,9 @@ export function Header() {
                     </div>
 
                     <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600" asChild>
-                      <Link href="/contact">Free Demo</Link>
+                      <Link href="/contact" onClick={() => setIsSheetOpen(false)}>
+                        Free Demo
+                      </Link>
                     </Button>
                   </div>
                 </div>
