@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ExternalLink, TrendingUp, Users, Zap } from "lucide-react"
+import { ExternalLink, TrendingUp, Users, Zap } from "lucide-react"
 import { motion } from "framer-motion"
 
 const caseStudies = [
@@ -23,7 +23,7 @@ const caseStudies = [
       { icon: Zap, label: "Performance Score", value: "90+" },
     ],
     timeline: "3 weeks",
-    href: "https://www.simhika.in/",
+    href: "https://www.simhika.in",
   },
   {
     id: 5,
@@ -39,7 +39,7 @@ const caseStudies = [
       { icon: TrendingUp, label: "Accessibility", value: "100%" },
     ],
     timeline: "1 week",
-    href: "https://bsvs.vercel.app",
+    href: "https://www.bsvsodisha.org/",
   },
   {
     id: 6,
@@ -57,7 +57,6 @@ const caseStudies = [
     timeline: "2 weeks",
     href: "https://quicky.digital",
   },
-  // Existing case studies...
 ]
 
 
@@ -146,14 +145,14 @@ export function CaseStudiesSection() {
           ))}
         </div>
 
-        <div className="text-center mt-12">
+        {/* <div className="text-center mt-12">
           <Button variant="outline" size="lg" className="bg-background/80 backdrop-blur-sm" asChild>
             <Link href="/work">
               View All Case Studies
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
-        </div>
+        </div> */}
       </div>
     </section>
   )

@@ -10,7 +10,7 @@ export default function HomePage() {
         <HeroSection />
         <TechStackSection />
         <CaseStudiesSection />
-        {/* <StatsSection /> */}
+        { /* <StatsSection /> */ }
         <TestimonialsSection />
         <CTASection />
       </main>
