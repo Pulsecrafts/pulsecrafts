@@ -124,7 +124,7 @@ export default function FloatingContactSocialButtons() {
                     <FiMessageCircle className="h-4 w-4 mr-2" />
                     WhatsApp Chat
                   </Button>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2">
                     <Button
                       onClick={handleEmail}
                       className="w-full h-10 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 text-sm flex items-center justify-center"
@@ -242,7 +242,7 @@ export default function FloatingContactSocialButtons() {
                       <FiMail className="h-5 w-5 mr-2" />
                       Email
                     </Button>
-                    <div className="flex flex-col gap-3">
+                    <div className="flex gap-3">
                       <Button
                         onClick={handleUSCall}
                         className="w-full h-12 rounded-xl bg-blue-500 hover:bg-blue-600 text-white shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 text-sm font-medium flex items-center justify-center"

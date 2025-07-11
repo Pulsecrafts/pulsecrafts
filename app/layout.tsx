@@ -80,7 +80,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  generator: 'v0.dev'
 }
 
 const jsonLd = {
