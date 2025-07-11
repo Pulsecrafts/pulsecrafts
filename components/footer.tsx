@@ -86,9 +86,15 @@ export function Footer() {
                   <MapPin className="h-4 w-4" />
                   <span>Remote-First • Sheridan, Wyoming</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Phone className="h-4 w-4" />
-                  <span>+19175401361</span>
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-1">
+                    <Phone className="h-4 w-4 text-gray-500" />
+                    <span className="text-sm">US: +1 917 540 1361</span>
+                  </div>
+                  <div className="flex items-center space-x-1">
+                    <Phone className="h-4 w-4 text-gray-500" />
+                    <span className="text-sm">India: +91 78478 13449</span>
+                  </div>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Mail className="h-4 w-4" />

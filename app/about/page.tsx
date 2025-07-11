@@ -1,9 +1,6 @@
 import type { Metadata } from "next"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
 import { AboutHero } from "@/components/about/about-hero"
 import { OurStory } from "@/components/about/our-story"
-import { TeamSection } from "@/components/about/team-section"
 import { ValuesSection } from "@/components/about/values-section"
 import TimelineSection from "@/components/about/timeline-section"
 export const metadata: Metadata = {
@@ -30,15 +27,3 @@ export default function AboutPage() {
     </div>
   )
 }
-
-// import React from 'react'
-
-// const page = () => {
-//   return (
-//     <div className='w-full h-screen flex items-center justify-center'>
-//       page is being build
-//     </div>
-//   )
-// }
-
-// export default page

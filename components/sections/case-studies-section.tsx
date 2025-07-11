@@ -13,7 +13,7 @@ const caseStudies = [
     id: 4,
     title: "Simhika: Astrology Consultation Platform",
     description:
-      "A sleek, responsive, and modern astrology service platform with seamless booking flow and custom design.",
+      "The Pulsecraft Team has done an incredible job with Simhika. They transformed our vision into reality by designing an exceptional, sleek and high-performance astrology platform. Their team meticulously crafted every element, from intuitive booking flows to seamless mobile UX, with a strong focus on SEO optimization and user engagement. They even helped me in the growth of my business with services like campaigns, blogs and lead generation. Kudos to the team. ",
     image: '/s.png',
     category: "Astrology",
     tech: ["React", "Tailwind", "Vercel"],
@@ -29,7 +29,7 @@ const caseStudies = [
     id: 5,
     title: "BSVS: Educational Institution Website",
     description:
-      "Developed a static, fast-loading, mobile-first school website with clean UI and optimized Lighthouse score.",
+      "Pulsecrafts has not just designed a website but provided a digital home to our mission to provide free education to 3 lakhs underprivileged students. They have provided us with a modern, multilingual, and accessible web platform that allows people to engage with us easily. Their work has been a game changer and we couldn’t have been more happier with the response. Highly recommended for professional and exceptional web-designing services. ",
     image: '/bsvs.png',
     category: "Education",
     tech: ["Next.js", "Tailwind", "Static Export"],
@@ -45,7 +45,7 @@ const caseStudies = [
     id: 6,
     title: "Quicky Digital: Developer Tools Hub",
     description:
-      "Built a suite of SEO tools including QR generator, link shortener, and image blender, with full analytics and Open Graph.",
+      "Built a suite of tools including QR generator, link shortener, and image blender, with full analytics and Open Graph.",
     image: '/q.png',
     category: "Developer Tools",
     tech: ["Next.js", "TypeScript", "SEO"],
@@ -67,8 +67,7 @@ export function CaseStudiesSection() {
         <div className="text-center mb-16">
           <h2 className="heading-2 mb-4">Success Stories</h2>
           <p className="body-large max-w-2xl mx-auto">
-            Real projects, real results. See how we've helped startups and enterprises build, scale, and succeed with
-            technology.
+            Witness how we empower startups build, scale and succeed. We don’t just build solutions, we engineer success.
           </p>
         </div>
 

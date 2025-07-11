@@ -1,5 +1,4 @@
 "use client"
-
 import { Card, CardContent } from "@/components/ui/card"
 import { Heart, Award, Users, Lightbulb } from "lucide-react"
 import { motion } from "framer-motion"

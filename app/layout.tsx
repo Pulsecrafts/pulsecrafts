@@ -7,7 +7,6 @@ import { Toaster } from "@/components/ui/toaster"
 import Script from "next/script"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import FloatingContactSocialButtons from "@/components/floating-contact-buttons"
 import FloatingContactButtons from "@/components/floating-contact-buttons"
 const inter = Inter({
   subsets: ["latin"],
@@ -124,7 +123,6 @@ export default function RootLayout({
           <FloatingContactButtons />
           <Footer />
           <Toaster />
-
         </ThemeProvider>
 
         {/* Google Analytics */}

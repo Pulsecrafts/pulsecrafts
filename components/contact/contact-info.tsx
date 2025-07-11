@@ -5,20 +5,28 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Mail, Phone, MapPin, Clock, MessageCircle, Calendar } from "lucide-react"
 
+
 const contactMethods = [
   {
     icon: Mail,
     title: "Email Us",
     description: "sales@pulsecrafts.com",
     detail: "We typically respond within 24 hours",
-    action: "mailto:Sales@pulsecrafts.com",
+    action: "mailto:sales@pulsecrafts.com",
   },
   {
     icon: Phone,
-    title: "Call Us",
-    description: "7847813449",
-    detail: "Mon-Fri, 9 AM - 6 PM PST",
-    action: "tel:+17847813449",
+    title: "Call Us (India 🇮🇳)",
+    description: "+91 78478 13449",
+    detail: "Mon–Fri, 9 AM – 6 PM IST",
+    action: "tel:+917847813449",
+  },
+  {
+    icon: Phone,
+    title: "Call Us (US 🇺🇸)",
+    description: "+1 917 540 1361",
+    detail: "Mon–Fri, 9 AM – 6 PM PST",
+    action: "tel:+19175401361",
   },
   {
     icon: MessageCircle,
@@ -27,7 +35,8 @@ const contactMethods = [
     detail: "Quick response guaranteed",
     action: "https://wa.me/917847813449?text=Hi%20PulseCrafts%2C%20I%27m%20interested%20in%20your%20services",
   },
-]
+];
+
 
 const officeInfo = [
   {
