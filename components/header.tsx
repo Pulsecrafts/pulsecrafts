@@ -16,6 +16,7 @@ const navigation = [
   { name: "Product", href: "/product" },
   { name: "Careers", href: "/careers" },
   { name: "Contact", href: "/contact" },
+{ name: "Buy Domain", href: "https://www.domainenames.io" },
 ]
 
 export function Header() {
