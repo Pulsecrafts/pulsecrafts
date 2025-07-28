@@ -12,6 +12,7 @@ import {
   FiPhone,
   FiUser
 } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import { Button } from "@/components/ui/button"
 
 export default function FloatingContactSocialButtons() {
@@ -162,7 +163,7 @@ export default function FloatingContactSocialButtons() {
             className={`w-16 h-16 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-110 ${isExpanded ? "rotate-45" : ""}`}
             title="Contact & Social"
           >
-            {isExpanded ? <FiX className="h-6 w-6" /> : <FiShare2 className="h-6 w-6" />}
+            {isExpanded ? <FiX className="h-6 w-6" /> : <FaWhatsapp className="h-6 w-6"/>}
           </Button>
         </div>
       </div>
@@ -271,7 +272,7 @@ export default function FloatingContactSocialButtons() {
             className={`w-20 h-20 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-xl transition-all duration-300 hover:scale-110 ${isExpanded ? "rotate-45" : ""}`}
             title="Contact & Social"
           >
-            {isExpanded ? <FiX className="h-7 w-7" /> : <FiShare2 className="h-7 w-7" />}
+            {isExpanded ? <FiX className="h-7 w-7" /> : <FaWhatsapp className="h-7 w-7"/>}
           </Button>
         </div>
       </div>
