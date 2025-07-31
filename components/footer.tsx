@@ -153,7 +153,7 @@ export function Footer() {
             </div> */}
 
             {/* Legal Links */}
-            {/* <div>
+            <div>
               <h4 className="font-semibold mb-4">Legal</h4>
               <ul className="space-y-2">
                 {footerLinks.legal.map((link) => (
@@ -167,7 +167,7 @@ export function Footer() {
                   </li>
                 ))}
               </ul>
-            </div> */}
+            </div>
           </div>
         </div>
 
