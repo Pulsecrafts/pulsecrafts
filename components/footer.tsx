@@ -27,12 +27,10 @@ const footerLinks = {
   //   { name: "Documentation", href: "/docs" },
   //   { name: "API Reference", href: "/api" },
   // ],
-  // legal: [
-  //   { name: "Privacy Policy", href: "/privacy" },
-  //   { name: "Terms of Service", href: "/terms" },
-  //   { name: "Cookie Policy", href: "/cookies" },
-  //   { name: "Security", href: "/security" },
-  // ],
+  legal: [
+    { name: "Privacy Policy", href: "/privacy-policy" },
+    { name: "Terms of Service", href: "/terms" }
+  ],
 }
 
 const socialLinks = [
