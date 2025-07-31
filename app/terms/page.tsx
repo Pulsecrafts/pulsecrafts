@@ -2,7 +2,7 @@ import React from "react";
 
 const TermsAndConditions = () => {
   return (
-    <div className="p-6 max-w-3xl mx-auto text-gray-800">
+    <div className="p-6 max-w-3xl mx-auto text-white">
       <h1 className="text-3xl font-bold mb-4">Terms & Conditions</h1>
       <p className="mb-4">Last Updated: 31-07-2021</p>
 
