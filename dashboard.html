@@ -1,4 +1,49 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseCrafts Admin Dashboard</title><link rel="stylesheet" href="styles.css"></head><body>
-<header><a class="brand" href="/"><img src="logo.png"><span>PulseCrafts Admin</span></a><nav><a href="/">Website</a></nav></header>
-<section><h1 style="font-size:42px">Service Enquiries / Leads</h1><p id="stats"></p><input id="q" placeholder="Search leads..." oninput="render()"><div id="list"></div></section>
-<script>function render(){let leads=JSON.parse(localStorage.getItem('pc_leads')||'[]'),visits=JSON.parse(localStorage.getItem('pc_visits')||'[]');stats.textContent=`Visits: ${visits.length} · Leads: ${leads.length}`;let q=document.getElementById('q').value.toLowerCase();list.innerHTML=leads.filter(l=>JSON.stringify(l).toLowerCase().includes(q)).reverse().map(l=>`<div class="tile" style="margin:12px 0"><h3>${l.name} — ${l.service}</h3><p>${l.email} · ${l.phone||''} · ${l.company||''}</p><p>${l.message||''}</p><small>${l.date} · Source: ${l.source||'Direct'}</small></div>`).join('')||'<p>No leads yet.</p>'}render()</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>PulseCrafts Owner Dashboard</title>
+<link rel="stylesheet" href="styles.css"></head><body>
+<header><nav class="nav"><a class="brand" href="/"><span>PulseCrafts <b>Owner</b></span></a>
+<span style="margin-left:auto;color:var(--muted)">Private — not linked from the public site</span></nav></header>
+<main class="wrap" style="padding:36px 22px 80px">
+<div id="gate" class="card" style="max-width:440px;margin:40px auto">
+<h2>Owner sign-in</h2><p>Enter the admin password set as <code>ADMIN_PASSWORD</code> in Vercel environment variables.</p>
+<label for="pw">Admin password</label><input id="pw" type="password" autocomplete="current-password">
+<p><button class="btn" id="loginBtn">Open dashboard</button></p><p id="gateMsg" role="status"></p></div>
+<div id="dash" hidden>
+<h1 style="font-size:2.2rem">Leads &amp; visitor intelligence</h1>
+<p style="color:var(--muted)">IP and approximate city/country come from Vercel request headers in production. Records are held in serverless memory + logs; set <code>LEAD_WEBHOOK_URL</code> / <code>VISIT_WEBHOOK_URL</code> for durable CRM/Sheets storage.</p>
+<div class="proof" id="stats"></div>
+<p><button class="btn ghost" id="refreshBtn">Refresh</button>
+<button class="btn ghost" id="csvLeads">Export leads CSV</button>
+<button class="btn ghost" id="csvVisits">Export visitors CSV</button>
+<button class="btn ghost" id="logoutBtn">Sign out</button></p>
+<label for="q">Search</label><input id="q" placeholder="Name, email, service, city, source…">
+<h2 style="font-size:1.6rem;margin-top:36px">Service enquiries</h2>
+<div class="table-wrap card"><table><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Service</th><th>Message</th><th>Source</th><th>Status</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+<h2 style="font-size:1.6rem;margin-top:36px">Visitors</h2>
+<div class="table-wrap card"><table><thead><tr><th>Last seen</th><th>IP</th><th>Location</th><th>Device</th><th>Source / UTM</th><th>Pages</th><th>Time</th><th>Returning</th></tr></thead><tbody id="visitRows"></tbody></table></div>
+</div></main>
+<script>
+const $=s=>document.querySelector(s);let leads=[],visits=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-admin-password':sessionStorage.getItem('pc_admin')||'',...(opts.headers||{})}});
+const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+async function load(){const [l,v]=await Promise.all([api('/api/lead'),api('/api/visit')]);leads=l.leads||[];visits=v.visits||[];render()}
+function render(){const q=$('#q').value.toLowerCase(),match=x=>JSON.stringify(x).toLowerCase().includes(q);
+const uniq=new Set(visits.map(v=>v.ip)).size,ret=visits.filter(v=>v.returning).length;
+const avg=visits.length?Math.round(visits.reduce((a,v)=>a+(v.durationSec||0),0)/visits.length):0;
+$('#stats').innerHTML=`<div><strong>${leads.length}</strong>Leads</div><div><strong>${visits.length}</strong>Sessions</div><div><strong>${uniq}</strong>Unique IPs</div><div><strong>${ret} · ${avg}s</strong>Returning · avg time</div>`;
+$('#leadRows').innerHTML=leads.filter(match).map(l=>`<tr><td>${esc((l.createdAt||'').replace('T',' ').slice(0,16))}</td><td><strong>${esc(l.name)}</strong><br>${esc(l.company)}</td><td>${esc(l.email)}<br>${esc(l.phone)}</td><td>${esc(l.service)}</td><td>${esc(l.message)}</td><td>${esc(l.source)}<br>${esc(l.utm)}</td><td><select data-id="${esc(l.id)}" class="status">${['New','Contacted','Qualified','Proposal','Won','Lost'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="7">No leads yet.</td></tr>';
+$('#visitRows').innerHTML=visits.filter(match).map(v=>`<tr><td>${esc((v.lastSeenAt||'').replace('T',' ').slice(0,16))}</td><td>${esc(v.ip)}</td><td>${esc([v.city,v.region,v.country].filter(Boolean).join(', ')||'—')}<br><small>${esc(v.timezone)}</small></td><td>${esc(v.device)} · ${esc(v.browser)} · ${esc(v.os)}<br><small>${esc(v.screen)} · ${esc(v.language)}</small></td><td>${esc(v.source)}<br><small>${esc(v.utm||v.referrer)}</small></td><td>${esc((v.pages||[]).join(', '))}</td><td>${esc(v.durationSec)}s</td><td>${v.returning?'Yes':'No'}</td></tr>`).join('')||'<tr><td colspan="8">No consented visits recorded yet.</td></tr>';
+document.querySelectorAll('.status').forEach(s=>s.onchange=async()=>{try{await api('/api/lead',{method:'PATCH',body:JSON.stringify({id:s.dataset.id,status:s.value})})}catch(e){alert(e.message)}})}
+function csv(rows,name){if(!rows.length)return alert('Nothing to export');const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+const out=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(Array.isArray(r[k])?r[k].join(' | '):r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download=name;a.click()}
+$('#loginBtn').onclick=async()=>{sessionStorage.setItem('pc_admin',$('#pw').value);
+try{await load();$('#gate').hidden=true;$('#dash').hidden=false}catch(e){sessionStorage.removeItem('pc_admin');$('#gateMsg').textContent=e.message}};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#loginBtn').click()};
+$('#refreshBtn').onclick=()=>load().catch(e=>alert(e.message));
+$('#q').oninput=render;$('#csvLeads').onclick=()=>csv(leads,'pulsecrafts-leads.csv');$('#csvVisits').onclick=()=>csv(visits,'pulsecrafts-visitors.csv');
+$('#logoutBtn').onclick=()=>{sessionStorage.removeItem('pc_admin');location.reload()};
+if(sessionStorage.getItem('pc_admin'))load().then(()=>{$('#gate').hidden=true;$('#dash').hidden=false}).catch(()=>sessionStorage.removeItem('pc_admin'));
+</script></body></html>
