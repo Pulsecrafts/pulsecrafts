@@ -72,9 +72,10 @@ if(consent==='yes')startTracking();
 (function(){
 const fab=$('#chatFab'),panel=$('#chatPanel'),log=$('#chatLog'),quick=$('#chatQuick'),form=$('#chatForm'),input=$('#chatInput'),sendBtn=$('#chatSend');
 if(!fab)return;
-const QUICK=['Staffing','Cloud','AI','App Development','Digital Marketing','Book free audit','Pricing','Talk to human'];
+const QUICK=['Staffing','Cloud','AI','App Development','Digital Marketing','Get recommendation','Pricing','Talk to human'];
 const SVC={'Staffing':'Staffing Services','Cloud':'Cloud Services','AI':'AI Services','App Development':'Application Development Services','Digital Marketing':'Digital Marketing Services'};
 let opened=false,stage='idle',lead={name:'',email:'',phone:'',service:'',requirement:''};
+let chatCtx={serviceKey:null,service:'',entities:{},turns:0,leadScore:null,recommendation:''};
 const transcript=[],chatStartedAt=new Date().toISOString();
 let chatSid=sessionStorage.getItem('pc_sid')||sessionStorage.getItem('pc_chat_sid');
 if(!chatSid){chatSid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('pc_chat_sid',chatSid)}
@@ -94,13 +95,14 @@ function closeChat(){panel.classList.remove('open');panel.setAttribute('aria-hid
 fab.onclick=()=>panel.classList.contains('open')?closeChat():openChat();
 $('#chatClose').onclick=closeChat;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))closeChat()});
-async function askServer(message){try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,sessionId:chatSid,page:location.pathname+location.hash,utm,referrer:document.referrer,...deviceInfo()})});
+async function askServer(message){try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,sessionId:chatSid,page:location.pathname+location.hash,utm,referrer:document.referrer,...deviceInfo(),context:{serviceKey:chatCtx.serviceKey,service:chatCtx.service,entities:chatCtx.entities,turns:chatCtx.turns},history:transcript.slice(-12)})});
 if(!r.ok)throw new Error('chat api');return await r.json()}catch(e){
 const m=message.toLowerCase();
-if(SVC[message])return{reply:'Happy to help with '+SVC[message]+'. Shall I book a free audit so the team can scope it?',service:SVC[message],quickReplies:['Book free audit','Pricing','Talk to human']};
-if(/price|cost|how much/.test(m))return{reply:'Pricing depends on scope, so I will not guess. A free audit gives a written estimate with no obligation.',quickReplies:['Book free audit','Talk to human']};
+if(SVC[message])return{reply:'Happy to help with '+SVC[message]+'. What timeline are you working to?',service:SVC[message],quickReplies:['Get recommendation','Book free audit','Pricing']};
+if(/recommend|suggest/.test(m))return{reply:'Tell me your goal — hire, build an app, add AI, move to cloud, or grow leads — and I will recommend a starting package.',quickReplies:QUICK};
+if(/price|cost|how much|kitna/.test(m))return{reply:'Pricing depends on scope, so I will not guess. A free audit gives a written estimate with phased options.',quickReplies:['Book free audit','Talk to human']};
 if(/human|contact/.test(m))return{reply:'Reach us at sales@pulsecrafts.com or Instagram @pulsecraftsglobal.',quickReplies:['Book free audit']};
-return{reply:'I can help with Staffing, Cloud, AI, App Development and Digital Marketing — or book your free audit.',quickReplies:QUICK}}}
+return{reply:'I can help with Staffing, Cloud, AI, App Development and Digital Marketing — or recommend a starting package.',quickReplies:QUICK}}}
 function startQualification(service){if(service)lead.service=service;stage='ask_name';setQuick([]);
 botSay((lead.service?'Great choice — '+lead.service+'. ':'')+'Let us book your free audit. What is your name?')}
 async function submitLead(){stage='submitting';sendBtn.disabled=true;const t=typing();
@@ -108,11 +110,12 @@ const data={name:lead.name,email:lead.email,phone:lead.phone,service:lead.servic
 message:'Pulse AI chatbot lead. Requirement: '+lead.requirement,source:'Pulse AI chatbot',utm,page:location.pathname+location.hash,
 sessionId:chatSid,referrer:document.referrer,...deviceInfo(),startedAt:chatStartedAt,submittedAt:new Date().toISOString(),
 consent:{chat:true,cookie:localStorage.getItem('pc_consent')||'not-set',at:new Date().toISOString()},
+entities:chatCtx.entities,leadScore:chatCtx.leadScore,recommendation:chatCtx.recommendation,
 transcript:[...transcript],transcriptText:transcript.map(t=>(t.role==='user'?'Visitor: ':'Pulse AI: ')+t.text).join('\n')};
 try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'failed');
 t.remove();stage='idle';addMsg('Thank you, '+lead.name.split(' ')[0]+' — your free audit request for '+(lead.service||'PulseCrafts services')+' is received. Our team will reply to '+lead.email+' from sales@pulsecrafts.com shortly. You can also DM @pulsecraftsglobal on Instagram.','bot');
-lead={name:'',email:'',phone:'',service:'',requirement:''};setQuick(QUICK)}
+lead={name:'',email:'',phone:'',service:'',requirement:''};chatCtx={serviceKey:null,service:'',entities:{},turns:0,leadScore:null,recommendation:''};setQuick(QUICK)}
 catch(e){t.remove();stage='idle';addMsg('Sorry, I could not submit that just now. Please email sales@pulsecrafts.com with your requirement, or DM @pulsecraftsglobal on Instagram.','bot');setQuick(['Talk to human','Book free audit'])}
 sendBtn.disabled=false}
 async function qualify(text){
@@ -126,7 +129,11 @@ stage='ask_service';setQuick(Object.keys(SVC));return botSay('Which service do y
 if(stage==='ask_service'){lead.service=SVC[text]||text;stage='ask_requirement';setQuick([]);
 return botSay('Briefly, what do you need help with? (role to hire, app idea, AI use case, etc.)')}
 if(stage==='ask_requirement'){if(text.length<4)return botSay('Please add a little detail about your requirement.');
-lead.requirement=text;stage='ask_consent';setQuick(['Yes, store my details','No thanks']);
+lead.requirement=text;stage='ask_summary';setQuick(['Looks correct','Edit requirement']);
+const e=chatCtx.entities||{};const bits=['Name: '+lead.name,'Email: '+lead.email,lead.phone&&'Phone: '+lead.phone,'Service: '+(lead.service||'General enquiry'),'Requirement: '+lead.requirement,e.budget&&'Budget: '+e.budget,e.timeline&&'Timeline: '+e.timeline,e.location&&'Location: '+e.location].filter(Boolean);
+return botSay('Summary before I submit:\n'+bits.join('\n')+(chatCtx.recommendation?'\n\n'+chatCtx.recommendation:'')+'\n\nDoes this look correct?')}
+if(stage==='ask_summary'){if(/^edit/i.test(text)){stage='ask_requirement';setQuick([]);return botSay('No problem — please re-type your requirement.')}
+stage='ask_consent';setQuick(['Yes, store my details','No thanks']);
 return botSay('May we store your details and this chat transcript so our team can reply to you? Tap Yes to submit, or No and email sales@pulsecrafts.com instead.')}
 if(stage==='ask_consent'){if(/^yes/i.test(text)){record('system','Visitor consented to storing details and chat transcript.');return submitLead()}
 stage='idle';setQuick(QUICK);return botSay('No problem — nothing was submitted. You can reach us at sales@pulsecrafts.com or @pulsecraftsglobal on Instagram.')}}
@@ -136,11 +143,13 @@ if(stage!=='idle')return qualify(text);
 if(text==='Book free audit')return startQualification(lead.service);
 if(SVC[text])lead.service=SVC[text];
 const t=typing();const out=await askServer(text);await wait(450);t.remove();
-if(out.service)lead.service=out.service;
+chatCtx.turns++;if(out.serviceKey)chatCtx.serviceKey=out.serviceKey;if(out.service){chatCtx.service=out.service;lead.service=out.service}
+if(out.entities)chatCtx.entities=out.entities;if(out.leadScore)chatCtx.leadScore=out.leadScore;if(out.recommendation)chatCtx.recommendation=out.recommendation;
 addMsg(out.reply,'bot');
 if(out.action==='start_qualification')return startQualification(lead.service);
 setQuick(out.quickReplies&&out.quickReplies.length?out.quickReplies:QUICK)}
 form.onsubmit=e=>{e.preventDefault();handle(input.value)};
+const heroChat=$('#heroChatBtn');if(heroChat)heroChat.onclick=openChat;
 })();
 
 /* Visuals live: scroll reveal (JS-only, content visible without JS) */
@@ -206,7 +215,7 @@ const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.tar
 document.querySelectorAll('.reveal,.card,.step,.layer').forEach(e=>{e.classList.add('reveal');rio.observe(e)});
 /* journey cycle */
 const steps=[...document.querySelectorAll('.journey .step')];let si=0;
-if(steps.length&&!reduce)setInterval(()=>{steps.forEach((s,k)=>s.classList.toggle('lit',k===si));si=(si+1)%steps.length},1400);
+const jprog=document.getElementById('journeyProgress');function jtick(){steps.forEach((s,k)=>s.classList.toggle('lit',k===si));if(jprog)jprog.style.width=((si+1)/steps.length*100)+'%';si=(si+1)%steps.length}if(steps.length){jtick();if(!reduce)setInterval(jtick,1600)}
 /* parallax */
 if(!reduce)addEventListener('scroll',()=>{document.querySelectorAll('.parallax-sec').forEach(s=>{const r=s.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)s.style.backgroundPositionY=(r.top*-.12)+'px'})},{passive:true});
 })();

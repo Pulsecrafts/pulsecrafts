@@ -11,3 +11,5 @@ Level 4: Pulse AI chatbot (bottom-right) via /api/chat — rule-based, no AI API
 Qualifies leads step-by-step and submits to /api/lead with source "Pulse AI chatbot".
 
 Visuals: photographic Unsplash backgrounds (hero office team, services app-dev, journey data centre, inside-build AI neural, closing marketing team) with light pale-teal overlays; image cards for services/industries/blueprints/insights/global; animated orbit/ECG/marquee/architecture; lazy-loaded with alt text.
+
+Pulse AI advanced: set `OPENAI_API_KEY` (optional `OPENAI_MODEL`, default gpt-4o-mini) in Vercel for LLM replies; without it the advanced rule engine answers. Booking flow stays deterministic.
