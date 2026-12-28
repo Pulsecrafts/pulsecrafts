@@ -210,3 +210,50 @@ if(steps.length&&!reduce)setInterval(()=>{steps.forEach((s,k)=>s.classList.toggl
 /* parallax */
 if(!reduce)addEventListener('scroll',()=>{document.querySelectorAll('.parallax-sec').forEach(s=>{const r=s.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)s.style.backgroundPositionY=(r.top*-.12)+'px'})},{passive:true});
 })();
+
+/* Revolving logo orbit: nodes + dotted links + travelling pulses */
+(function(){
+const stage=document.getElementById('orbitStage');if(!stage)return;
+const nodes=[...stage.querySelectorAll('.orbit-node')];
+const links=[...stage.querySelectorAll('.orbit-link')];
+const pulses=[...stage.querySelectorAll('[data-pulse]')];
+const pulses2=[...stage.querySelectorAll('[data-pulse2]')];
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion')||document.body.classList.contains('reduce-motion');
+let angle=-Math.PI/2,last=performance.now(),hover=false;
+stage.addEventListener('pointerenter',()=>hover=true);
+stage.addEventListener('pointerleave',()=>hover=false);
+stage.addEventListener('focusin',()=>hover=true);
+stage.addEventListener('focusout',()=>hover=false);
+function draw(now){
+ const dt=Math.min(50,now-last);last=now;
+ if(!reduced()&&!hover)angle+=dt*0.00016; /* full revolution ~39s */
+ const R=196,C=260;
+ nodes.forEach((node,i)=>{
+  const a=angle+i*(Math.PI*2/nodes.length);
+  const x=C+Math.cos(a)*R,y=C+Math.sin(a)*R;
+  node.style.left=(x/520*100)+'%';node.style.top=(y/520*100)+'%';
+  const link=links[i];if(link){link.setAttribute('x2',x);link.setAttribute('y2',y)}
+  [[pulses[i],0.28],[pulses2[i],0.62]].forEach(([dot,off])=>{
+   if(!dot)return;
+   const t=reduced()?off:((now/2600)+off+i*0.17)%1;
+   dot.setAttribute('cx',C+(x-C)*t);dot.setAttribute('cy',C+(y-C)*t);
+   dot.setAttribute('opacity',t<0.08||t>0.94?0.25:1);
+  });
+ });
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+/* Node click = hero service change (sync chips/dots/headline via existing handlers) */
+nodes.forEach(node=>node.addEventListener('click',()=>{
+ nodes.forEach(n=>n.classList.toggle('active',n===node));
+ const chip=document.querySelector('.chip[data-svc="'+node.dataset.svc+'"]');
+ if(chip)chip.click();
+ const dot=document.querySelector('.hero-dot[data-hero="'+node.dataset.orbitNode+'"]');
+ if(dot&&!chip)dot.click();
+}));
+/* Keep node highlight in sync when hero auto-rotates / chips / dots change */
+const sync=()=>{const active=document.querySelector('.chip.active');if(!active)return;
+ nodes.forEach(n=>n.classList.toggle('active',n.dataset.svc===active.dataset.svc))};
+new MutationObserver(sync).observe(document.querySelector('.chips')||stage,{attributes:true,subtree:true,attributeFilter:['class']});
+sync();
+})();
