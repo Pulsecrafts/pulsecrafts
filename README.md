@@ -7,3 +7,5 @@ Required env: ADMIN_PASSWORD (dashboard).
 Optional env: LEAD_WEBHOOK_URL, VISIT_WEBHOOK_URL (durable CRM/Sheets storage),
 RESEND_API_KEY + LEAD_TO_EMAIL (+ LEAD_FROM_EMAIL) for lead email alerts.
 Note: in-memory API store resets on cold start — set webhooks for durable records.
+Level 4: Pulse AI chatbot (bottom-right) via /api/chat — rule-based, no AI API key required.
+Qualifies leads step-by-step and submits to /api/lead with source "Pulse AI chatbot".
