@@ -151,3 +151,62 @@ form.onsubmit=e=>{e.preventDefault();handle(input.value)};
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
   els.forEach(function(el){io.observe(el)});
 }catch(e){}})();
+/* Dynamic visuals */
+(function(){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const U=id=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1400&q=80`;
+const slides=[
+{svc:'Staffing',service:'Staffing Services',head:"Hire the team.<br><span class='grad'>Grow faster.</span>",lead:'Shortlists, not resume dumps — IT & non-IT hiring for India + USA.',title:'Shortlists, not resume dumps',list:['Screened, interview-ready candidates','India + USA roles','Scorecards with every shortlist']},
+{svc:'Cloud',service:'Cloud Services',head:"Cloud that costs less.<br><span class='grad'>Runs better.</span>",lead:'Migration, DevOps, security and FinOps on AWS, Azure and Google Cloud.',title:'Cloud that costs less, runs better',list:['AWS, Azure, Google Cloud','CI/CD & observability','Backup, DR & compliance basics']},
+{svc:'AI',service:'AI Services',head:"AI that<br><span class='grad'>pays back.</span>",lead:'Agents, copilots and automation on your real workflows — measured in weeks.',title:'AI that pays back',list:['GenAI, RAG & agents','Workflow automation','Measured pilot in 4 weeks']},
+{svc:'App Development',service:'Application Development Services',head:"Build apps customers<br><span class='grad'>actually use.</span>",lead:'Web and mobile products from MVP to scale, deployed and supported.',title:'Apps customers actually use',list:['Web apps & SaaS','iOS / Android / cross-platform','Modernisation & APIs']},
+{svc:'Digital Marketing',service:'Digital Marketing Services',head:"Marketing that<br><span class='grad'>generates leads.</span>",lead:'Social, content, SEO and ads with a lead CTA on every asset.',title:'Marketing that generates leads',list:['Instagram & LinkedIn management','Content calendars & creatives','Landing pages & funnels']}];
+let hi=0,paused=reduce,timer;
+const heroImgs=[...document.querySelectorAll('.hero-slide')],dots=[...document.querySelectorAll('.hero-dot')];
+function setHero(i){hi=(i+slides.length)%slides.length;heroImgs.forEach((e,k)=>e.classList.toggle('active',k===hi));dots.forEach((e,k)=>e.classList.toggle('active',k===hi));
+const h=document.getElementById('heroHeadline'),l=document.getElementById('heroLead'),s=document.getElementById('heroService');
+if(h)h.innerHTML=slides[hi].head;if(l)l.textContent=slides[hi].lead;if(s)s.textContent=slides[hi].service;
+document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.svc===slides[hi].svc));
+const ot=document.getElementById('orbitText');if(ot)ot.textContent=slides[hi].lead;
+const oi=document.querySelector('.orbit-img');if(oi&&heroImgs[hi])oi.src=heroImgs[hi].src.replace('w=1600','w=900');}
+function play(){clearInterval(timer);if(!paused)timer=setInterval(()=>setHero(hi+1),4500)}
+dots.forEach(d=>d.onclick=()=>{setHero(+d.dataset.hero);play()});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const i=slides.findIndex(s=>s.svc===c.dataset.svc);if(i>=0){setHero(i);play()}}));
+const pb=document.getElementById('heroPause');if(pb){pb.textContent=paused?'▶ Play':'❚❚ Pause';pb.onclick=()=>{paused=!paused;pb.textContent=paused?'▶ Play':'❚❚ Pause';play()}}
+setHero(0);play();
+/* spotlight */
+const spotImgs=['photo-1600880292203-757bb62b4baf','photo-1451187580459-43490279c0fa','photo-1620712943543-bcc4688e7485','photo-1512941937669-90a1b58e7e9c','photo-1460925895917-afdab827c52f'];
+function setSpot(i){document.querySelectorAll('.spot-tab').forEach((e,k)=>e.classList.toggle('active',k===i));
+const img=document.getElementById('spotImg');if(img){img.style.opacity=0;setTimeout(()=>{img.src=U(spotImgs[i]);img.alt=slides[i].service+' spotlight';img.onload=()=>img.style.opacity=1;setTimeout(()=>img.style.opacity=1,300)},180)}
+document.getElementById('spotTag').textContent=slides[i].service;document.getElementById('spotTitle').textContent=slides[i].title;document.getElementById('spotText').textContent=slides[i].lead;
+document.getElementById('spotList').innerHTML=slides[i].list.map(x=>`<li>${x}</li>`).join('');
+const c=document.getElementById('spotCta');c.dataset.service=slides[i].service;}
+document.querySelectorAll('.spot-tab').forEach(t=>t.onclick=()=>setSpot(+t.dataset.spot));
+/* industries */
+const inds=[['Healthcare','photo-1576091160399-112ba8d25d1d','Clinical & IT staffing, patient apps and AI support — privacy-first.','AI Services'],['Finance','photo-1611974789855-9c2a0a7236a3','Secure cloud, digital onboarding and document AI.','Cloud Services'],['Retail & D2C','photo-1441986300917-64674bd600d8','Commerce apps, loyalty and social funnels that lift repeat purchase.','Digital Marketing Services'],['Manufacturing','photo-1581091226825-a6a2a5aee158','Plant IT, production dashboards and predictive-maintenance pilots.','Staffing Services'],['Education','photo-1522202176988-66273c2fd55f','Learning platforms, admissions funnels and support agents.','Application Development Services'],['Logistics','photo-1586528116311-ad8dd3c8310d','Tracking apps, warehouse dashboards and ops automation.','Application Development Services']];
+let ii=0,indTimer;
+function setInd(i){ii=(i+inds.length)%inds.length;document.querySelectorAll('.ind-tab').forEach((e,k)=>e.classList.toggle('active',k===ii));
+const img=document.getElementById('indImg');img.style.opacity=.3;img.src=U(inds[ii][1]);img.alt=inds[ii][0]+' industry visual';img.onload=()=>img.style.opacity=1;
+document.getElementById('indTitle').textContent=inds[ii][0];document.getElementById('indText').textContent=inds[ii][2];
+const c=document.getElementById('indCta');c.textContent='Discuss '+inds[ii][0].toLowerCase();c.dataset.service=inds[ii][3];}
+function indPlay(){clearInterval(indTimer);if(!reduce)indTimer=setInterval(()=>setInd(ii+1),6000)}
+document.querySelectorAll('.ind-tab').forEach(t=>t.onclick=()=>{setInd(+t.dataset.ind);indPlay()});
+const ip=document.getElementById('indPrev'),inx=document.getElementById('indNext');if(ip)ip.onclick=()=>{setInd(ii-1);indPlay()};if(inx)inx.onclick=()=>{setInd(ii+1);indPlay()};indPlay();
+/* use cases */
+const uses=[['Retail & D2C · illustrative','photo-1441986300917-64674bd600d8','From DM chaos to an ordering app + social funnel','Catalogue, payments, repeat-purchase nudges and content that sends buyers to checkout.'],['Global capability centre · illustrative','photo-1522071820081-009f0129c71c','Scale hiring with screened shortlists','Scorecards and interview coordination instead of resume piles, India + USA.'],['Customer support · illustrative','photo-1555255707-c07966088b7b','Deflect repeat tickets with an AI agent','An agent trained on your own docs, with human handoff and measured deflection.'],['Cloud operations · illustrative','photo-1558494949-ef010cbdcc31','Cut cloud waste, keep reliability','Right-sizing, lifecycle rules and observability so bills stop surprising you.']];
+let ui=0;function setUse(i){ui=(i+uses.length)%uses.length;document.getElementById('useImg').src=U(uses[ui][1]);document.getElementById('useTag').textContent=uses[ui][0];document.getElementById('useTitle').textContent=uses[ui][2];document.getElementById('useText').textContent=uses[ui][3];}
+const up=document.getElementById('usePrev'),un=document.getElementById('useNext');if(up)up.onclick=()=>setUse(ui-1);if(un)un.onclick=()=>setUse(ui+1);
+if(!reduce)setInterval(()=>setUse(ui+1),7000);
+/* before/after */
+const ba=document.getElementById('baRange'),after=document.getElementById('baAfter');if(ba&&after)ba.oninput=()=>after.style.width=ba.value+'%';
+/* counters */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const end=+e.target.dataset.count;let v=0;const t=setInterval(()=>{v++;e.target.textContent=v;if(v>=end)clearInterval(t)},reduce?1:120)}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(e=>cio.observe(e));
+/* reveal */
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal,.card,.step,.layer').forEach(e=>{e.classList.add('reveal');rio.observe(e)});
+/* journey cycle */
+const steps=[...document.querySelectorAll('.journey .step')];let si=0;
+if(steps.length&&!reduce)setInterval(()=>{steps.forEach((s,k)=>s.classList.toggle('lit',k===si));si=(si+1)%steps.length},1400);
+/* parallax */
+if(!reduce)addEventListener('scroll',()=>{document.querySelectorAll('.parallax-sec').forEach(s=>{const r=s.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)s.style.backgroundPositionY=(r.top*-.12)+'px'})},{passive:true});
+})();
