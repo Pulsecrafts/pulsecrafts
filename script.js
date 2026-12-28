@@ -257,3 +257,6 @@ const sync=()=>{const active=document.querySelector('.chip.active');if(!active)r
 new MutationObserver(sync).observe(document.querySelector('.chips')||stage,{attributes:true,subtree:true,attributeFilter:['class']});
 sync();
 })();
+
+/* Free audit: hide floating CTA while the audit form itself is on screen */
+(function(){var s=document.getElementById('contact');if(!s||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){document.body.classList.toggle('audit-inview',e[0].isIntersecting)},{threshold:.12}).observe(s);})();
