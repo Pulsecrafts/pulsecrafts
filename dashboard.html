@@ -17,9 +17,10 @@
 <button class="btn ghost" id="csvLeads">Export leads CSV</button>
 <button class="btn ghost" id="csvVisits">Export visitors CSV</button>
 <button class="btn ghost" id="logoutBtn">Sign out</button></p>
-<label for="q">Search</label><input id="q" placeholder="Name, email, service, city, source…">
+<label for="q">Search</label><input id="q" placeholder="Name, email, service, city, source, transcript…">
+<label for="srcFilter">Lead source</label><select id="srcFilter"><option value="">All sources</option><option>Pulse AI chatbot</option></select>
 <h2 style="font-size:1.6rem;margin-top:36px">Service enquiries</h2>
-<div class="table-wrap card"><table><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Service</th><th>Message</th><th>Source</th><th>Status</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+<div class="table-wrap card"><table><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Service</th><th>Message</th><th>Source</th><th>Chat transcript / details</th><th>Status</th></tr></thead><tbody id="leadRows"></tbody></table></div>
 <h2 style="font-size:1.6rem;margin-top:36px">Visitors</h2>
 <div class="table-wrap card"><table><thead><tr><th>Last seen</th><th>IP</th><th>Location</th><th>Device</th><th>Source / UTM</th><th>Pages</th><th>Time</th><th>Returning</th></tr></thead><tbody id="visitRows"></tbody></table></div>
 </div></main>
@@ -29,21 +30,29 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-admin-password':sessionStorage.getItem('pc_admin')||'',...(opts.headers||{})}});
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
 async function load(){const [l,v]=await Promise.all([api('/api/lead'),api('/api/visit')]);leads=l.leads||[];visits=v.visits||[];render()}
+function filteredLeads(){const q=$('#q').value.toLowerCase(),src=$('#srcFilter').value;
+return leads.filter(l=>(!src||l.source===src)&&JSON.stringify(l).toLowerCase().includes(q))}
 function render(){const q=$('#q').value.toLowerCase(),match=x=>JSON.stringify(x).toLowerCase().includes(q);
+const srcs=[...new Set(leads.map(l=>l.source).filter(Boolean))],cur=$('#srcFilter').value;
+$('#srcFilter').innerHTML='<option value="">All sources</option>'+srcs.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
 const uniq=new Set(visits.map(v=>v.ip)).size,ret=visits.filter(v=>v.returning).length;
 const avg=visits.length?Math.round(visits.reduce((a,v)=>a+(v.durationSec||0),0)/visits.length):0;
-$('#stats').innerHTML=`<div><strong>${leads.length}</strong>Leads</div><div><strong>${visits.length}</strong>Sessions</div><div><strong>${uniq}</strong>Unique IPs</div><div><strong>${ret} · ${avg}s</strong>Returning · avg time</div>`;
-$('#leadRows').innerHTML=leads.filter(match).map(l=>`<tr><td>${esc((l.createdAt||'').replace('T',' ').slice(0,16))}</td><td><strong>${esc(l.name)}</strong><br>${esc(l.company)}</td><td>${esc(l.email)}<br>${esc(l.phone)}</td><td>${esc(l.service)}</td><td>${esc(l.message)}</td><td>${esc(l.source)}<br>${esc(l.utm)}</td><td><select data-id="${esc(l.id)}" class="status">${['New','Contacted','Qualified','Proposal','Won','Lost'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="7">No leads yet.</td></tr>';
+$('#stats').innerHTML=`<div><strong>${leads.length}</strong>Leads (${leads.filter(l=>l.source==='Pulse AI chatbot').length} Pulse AI)</div><div><strong>${visits.length}</strong>Sessions</div><div><strong>${uniq}</strong>Unique IPs</div><div><strong>${ret} · ${avg}s</strong>Returning · avg time</div>`;
+$('#leadRows').innerHTML=filteredLeads().map(l=>`<tr><td>${esc((l.createdAt||'').replace('T',' ').slice(0,16))}</td><td><strong>${esc(l.name)}</strong><br>${esc(l.company)}</td><td>${esc(l.email)}<br>${esc(l.phone)}</td><td>${esc(l.service)}</td><td>${esc(l.message)}</td><td>${esc(l.source)}<br>${esc(l.utm)}<br><small>${esc([l.city,l.region,l.country].filter(Boolean).join(', '))} ${esc(l.ip)}</small></td>
+<td>${(l.transcript&&l.transcript.length)?`<details><summary>Transcript (${l.transcript.length} turns)</summary><pre style="white-space:pre-wrap;max-width:420px">${esc(l.transcriptText||l.transcript.map(t=>(t.role==='user'?'Visitor: ':t.role==='bot'?'Pulse AI: ':'System: ')+t.text).join('\n'))}</pre>
+<small>Session ${esc(l.sessionId)} · ${esc(l.device)} ${esc(l.browser)} ${esc(l.os)} · ${esc(l.page)}<br>Consent: chat ${l.consent&&l.consent.chat?'yes':'no'}, cookie ${esc(l.consent&&l.consent.cookie)} ${esc(l.consent&&l.consent.at)}<br>Started ${esc(l.startedAt)} · Submitted ${esc(l.submittedAt)}</small></details>`:'<small>No transcript (form lead)</small>'}</td>
+<td><select data-id="${esc(l.id)}" class="status">${['New','Contacted','Qualified','Proposal','Won','Lost'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="8">No leads yet.</td></tr>';
 $('#visitRows').innerHTML=visits.filter(match).map(v=>`<tr><td>${esc((v.lastSeenAt||'').replace('T',' ').slice(0,16))}</td><td>${esc(v.ip)}</td><td>${esc([v.city,v.region,v.country].filter(Boolean).join(', ')||'—')}<br><small>${esc(v.timezone)}</small></td><td>${esc(v.device)} · ${esc(v.browser)} · ${esc(v.os)}<br><small>${esc(v.screen)} · ${esc(v.language)}</small></td><td>${esc(v.source)}<br><small>${esc(v.utm||v.referrer)}</small></td><td>${esc((v.pages||[]).join(', '))}</td><td>${esc(v.durationSec)}s</td><td>${v.returning?'Yes':'No'}</td></tr>`).join('')||'<tr><td colspan="8">No consented visits recorded yet.</td></tr>';
 document.querySelectorAll('.status').forEach(s=>s.onchange=async()=>{try{await api('/api/lead',{method:'PATCH',body:JSON.stringify({id:s.dataset.id,status:s.value})})}catch(e){alert(e.message)}})}
 function csv(rows,name){if(!rows.length)return alert('Nothing to export');const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
-const out=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(Array.isArray(r[k])?r[k].join(' | '):r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+const cell=v=>Array.isArray(v)?v.map(x=>typeof x==='object'?JSON.stringify(x):x).join(' | '):(v&&typeof v==='object'?JSON.stringify(v):v??'');
+const out=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(cell(r[k])).replace(/"/g,'""')+'"').join(','))].join('\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download=name;a.click()}
 $('#loginBtn').onclick=async()=>{sessionStorage.setItem('pc_admin',$('#pw').value);
 try{await load();$('#gate').hidden=true;$('#dash').hidden=false}catch(e){sessionStorage.removeItem('pc_admin');$('#gateMsg').textContent=e.message}};
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#loginBtn').click()};
 $('#refreshBtn').onclick=()=>load().catch(e=>alert(e.message));
-$('#q').oninput=render;$('#csvLeads').onclick=()=>csv(leads,'pulsecrafts-leads.csv');$('#csvVisits').onclick=()=>csv(visits,'pulsecrafts-visitors.csv');
+$('#q').oninput=render;$('#srcFilter').onchange=render;$('#csvLeads').onclick=()=>csv(filteredLeads(),'pulsecrafts-leads.csv');$('#csvVisits').onclick=()=>csv(visits,'pulsecrafts-visitors.csv');
 $('#logoutBtn').onclick=()=>{sessionStorage.removeItem('pc_admin');location.reload()};
 if(sessionStorage.getItem('pc_admin'))load().then(()=>{$('#gate').hidden=true;$('#dash').hidden=false}).catch(()=>sessionStorage.removeItem('pc_admin'));
 </script></body></html>

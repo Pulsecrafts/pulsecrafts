@@ -68,17 +68,21 @@ send();setInterval(send,30000);
 addEventListener('hashchange',()=>{pages.add(location.pathname+location.hash);send()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});}
 if(consent==='yes')startTracking();
-/* Level 4 — Pulse AI chatbot (no cookie consent required; nothing tracked) */
+/* Level 4 — Pulse AI chatbot: full transcript + session/device/UTM captured on qualified lead, with explicit chat consent before submit */
 (function(){
 const fab=$('#chatFab'),panel=$('#chatPanel'),log=$('#chatLog'),quick=$('#chatQuick'),form=$('#chatForm'),input=$('#chatInput'),sendBtn=$('#chatSend');
 if(!fab)return;
 const QUICK=['Staffing','Cloud','AI','App Development','Digital Marketing','Book free audit','Pricing','Talk to human'];
 const SVC={'Staffing':'Staffing Services','Cloud':'Cloud Services','AI':'AI Services','App Development':'Application Development Services','Digital Marketing':'Digital Marketing Services'};
 let opened=false,stage='idle',lead={name:'',email:'',phone:'',service:'',requirement:''};
+const transcript=[],chatStartedAt=new Date().toISOString();
+let chatSid=sessionStorage.getItem('pc_sid')||sessionStorage.getItem('pc_chat_sid');
+if(!chatSid){chatSid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('pc_chat_sid',chatSid)}
+const record=(role,text)=>{transcript.push({role,text:String(text).slice(0,2000),at:new Date().toISOString()});if(transcript.length>100)transcript.shift()};
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;
 d.innerHTML=esc(text).replace(/sales@pulsecrafts\.com/g,'<a href="mailto:sales@pulsecrafts.com">sales@pulsecrafts.com</a>').replace(/@pulsecraftsglobal/g,'<a href="https://www.instagram.com/pulsecraftsglobal" target="_blank" rel="noopener">@pulsecraftsglobal</a>');
-log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+log.appendChild(d);log.scrollTop=log.scrollHeight;record(who==='user'?'user':'bot',text);return d}
 function setQuick(list){quick.innerHTML='';(list||[]).forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>handle(q);quick.appendChild(b)})}
 function typing(){const d=document.createElement('div');d.className='msg bot typing';d.setAttribute('aria-label','Pulse AI is typing');d.innerHTML='<i></i><i></i><i></i>';log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -90,7 +94,7 @@ function closeChat(){panel.classList.remove('open');panel.setAttribute('aria-hid
 fab.onclick=()=>panel.classList.contains('open')?closeChat():openChat();
 $('#chatClose').onclick=closeChat;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))closeChat()});
-async function askServer(message){try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+async function askServer(message){try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,sessionId:chatSid,page:location.pathname+location.hash,utm,referrer:document.referrer,...deviceInfo()})});
 if(!r.ok)throw new Error('chat api');return await r.json()}catch(e){
 const m=message.toLowerCase();
 if(SVC[message])return{reply:'Happy to help with '+SVC[message]+'. Shall I book a free audit so the team can scope it?',service:SVC[message],quickReplies:['Book free audit','Pricing','Talk to human']};
@@ -100,8 +104,11 @@ return{reply:'I can help with Staffing, Cloud, AI, App Development and Digital M
 function startQualification(service){if(service)lead.service=service;stage='ask_name';setQuick([]);
 botSay((lead.service?'Great choice — '+lead.service+'. ':'')+'Let us book your free audit. What is your name?')}
 async function submitLead(){stage='submitting';sendBtn.disabled=true;const t=typing();
-const data={name:lead.name,email:lead.email,phone:lead.phone,service:lead.service||'General enquiry',
-message:'Pulse AI chatbot lead. Requirement: '+lead.requirement,source:'Pulse AI chatbot',utm,page:location.pathname+location.hash};
+const data={name:lead.name,email:lead.email,phone:lead.phone,service:lead.service||'General enquiry',requirement:lead.requirement,
+message:'Pulse AI chatbot lead. Requirement: '+lead.requirement,source:'Pulse AI chatbot',utm,page:location.pathname+location.hash,
+sessionId:chatSid,referrer:document.referrer,...deviceInfo(),startedAt:chatStartedAt,submittedAt:new Date().toISOString(),
+consent:{chat:true,cookie:localStorage.getItem('pc_consent')||'not-set',at:new Date().toISOString()},
+transcript:[...transcript],transcriptText:transcript.map(t=>(t.role==='user'?'Visitor: ':'Pulse AI: ')+t.text).join('\n')};
 try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
 const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'failed');
 t.remove();stage='idle';addMsg('Thank you, '+lead.name.split(' ')[0]+' — your free audit request for '+(lead.service||'PulseCrafts services')+' is received. Our team will reply to '+lead.email+' from sales@pulsecrafts.com shortly. You can also DM @pulsecraftsglobal on Instagram.','bot');
@@ -119,7 +126,10 @@ stage='ask_service';setQuick(Object.keys(SVC));return botSay('Which service do y
 if(stage==='ask_service'){lead.service=SVC[text]||text;stage='ask_requirement';setQuick([]);
 return botSay('Briefly, what do you need help with? (role to hire, app idea, AI use case, etc.)')}
 if(stage==='ask_requirement'){if(text.length<4)return botSay('Please add a little detail about your requirement.');
-lead.requirement=text;return submitLead()}}
+lead.requirement=text;stage='ask_consent';setQuick(['Yes, store my details','No thanks']);
+return botSay('May we store your details and this chat transcript so our team can reply to you? Tap Yes to submit, or No and email sales@pulsecrafts.com instead.')}
+if(stage==='ask_consent'){if(/^yes/i.test(text)){record('system','Visitor consented to storing details and chat transcript.');return submitLead()}
+stage='idle';setQuick(QUICK);return botSay('No problem — nothing was submitted. You can reach us at sales@pulsecrafts.com or @pulsecraftsglobal on Instagram.')}}
 async function handle(raw){const text=(raw||'').trim();if(!text||stage==='submitting')return;
 addMsg(text,'user');input.value='';
 if(stage!=='idle')return qualify(text);
@@ -132,3 +142,12 @@ if(out.action==='start_qualification')return startQualification(lead.service);
 setQuick(out.quickReplies&&out.quickReplies.length?out.quickReplies:QUICK)}
 form.onsubmit=e=>{e.preventDefault();handle(input.value)};
 })();
+
+/* Visuals live: scroll reveal (JS-only, content visible without JS) */
+(function(){try{
+  var els=document.querySelectorAll('.card,.step,.layer,.wide-visual,.proof div');
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  els.forEach(function(el){el.classList.add('reveal')});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  els.forEach(function(el){io.observe(el)});
+}catch(e){}})();

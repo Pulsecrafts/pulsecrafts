@@ -72,8 +72,22 @@ export function answer(raw) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
-  const message = clean((req.body || {}).message, 1000);
+  const b = req.body || {};
+  const message = clean(b.message, 1000);
   const out = answer(message);
-  console.log('Pulse AI chat', JSON.stringify({ intent: out.intent, service: out.service || null }));
-  return res.status(200).json({ ok: true, ...out });
+  const decodeHdr = v => { try { return decodeURIComponent(v || ''); } catch { return v || ''; } };
+  // Structured turn log: full conversation is reconstructable from logs by sessionId,
+  // and the qualified lead (api/lead) carries the complete transcript.
+  console.log(JSON.stringify({
+    type: 'chat_turn', at: new Date().toISOString(),
+    sessionId: clean(b.sessionId, 80), page: clean(b.page, 300), utm: clean(b.utm, 300),
+    referrer: clean(b.referrer, 500), device: clean(b.device, 40),
+    browser: clean(b.browser, 40), os: clean(b.os, 40),
+    language: clean(b.language, 40), timezone: clean(b.timezone, 80),
+    ip: clean((req.headers['x-forwarded-for'] || '').split(',')[0], 60),
+    city: clean(decodeHdr(req.headers['x-vercel-ip-city']), 80),
+    country: clean(req.headers['x-vercel-ip-country'], 10),
+    userMessage: message, intent: out.intent, service: out.service || null, reply: out.reply
+  }));
+  return res.status(200).json({ ok: true, sessionId: clean(b.sessionId, 80), ...out });
 }
